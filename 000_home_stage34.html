@@ -233,6 +233,36 @@ header {
 }
 .node-btn.locked:active { transform: none; }
 
+
+/* ★ 시작 안내: 눌러야 할 네모를 더 눈에 띄게 */
+.node-btn.current::before, .node-btn.current::after {
+  content:''; position:absolute; inset:-4px; border-radius:24px;
+  border:3px solid rgba(61,217,196,0.9); pointer-events:none;
+  animation: nodeRipple 1.8s ease-out infinite;
+}
+.node-btn.current::after { animation-delay: 0.9s; }
+@keyframes nodeRipple {
+  0%   { transform: scale(1);   opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.tap-finger {
+  position:absolute; left:50%; top:-46px; transform:translateX(-50%);
+  background:#FFE066; color:#0D1B35; font-size:12px; font-weight:900;
+  padding:5px 9px; border-radius:14px; white-space:nowrap;
+  box-shadow:0 3px 12px rgba(0,0,0,0.45); pointer-events:none; z-index:5;
+  animation: fingerBounce 0.9s ease-in-out infinite;
+}
+.tap-finger::after {
+  content:''; position:absolute; left:50%; bottom:-6px; margin-left:-6px;
+  border-left:6px solid transparent; border-right:6px solid transparent;
+  border-top:7px solid #FFE066;
+}
+@keyframes fingerBounce {
+  0%,100% { transform:translate(-50%,0); }
+  50%     { transform:translate(-50%,-8px); }
+}
+.node-info.current-info { cursor:pointer; }
+
 .node-emoji { font-size: 26px; line-height: 1; }
 .node-num   { font-size: 10px; font-weight: 900; color: rgba(255,255,255,0.4); }
 .node-btn.current .node-num { color: rgba(4,18,31,0.7); }
@@ -662,10 +692,11 @@ function renderMap() {
     row.innerHTML=`
       <button class="node-btn ${stateClass}" onclick="${!isLocked?`goStage('${s.file}')`:''}" >
         ${stamp}
+        ${isCurrent?'<div class="tap-finger">👇 눌러요!</div>':''}
         <div class="node-emoji">${isLocked?'🔒':s.emoji}</div>
         <div class="node-num">${i+1}</div>
       </button>
-      <div class="node-info ${infoClass}">
+      <div class="node-info ${infoClass}" ${isCurrent?`onclick="goStage('${s.file}')"`:''}>
         <div class="info-hanja  ${textClass}">${s.hanja}</div>
         <div class="info-korean ${textClass}">${s.korean}</div>
         <div class="info-meaning ${textClass}">${meaning}</div>
@@ -767,7 +798,8 @@ function toBottom() {
     document.body.scrollHeight, document.documentElement.scrollHeight,
     document.body.offsetHeight, document.documentElement.offsetHeight
   );
-  window.scrollTo(0, h);
+  const el=document.querySelector('.node-btn.current');
+  if(el){ el.scrollIntoView({block:'center'}); } else { window.scrollTo(0, h); }
 }
 
 toBottom();
